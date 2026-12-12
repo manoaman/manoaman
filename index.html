@@ -279,8 +279,8 @@
     const cracks = aura.querySelector(".cracks");
     // [side, left/right offset as % of logo width, top as % of logo height, trailing dots?]
     const COLUMNS = [
-      ["left", -40, -12, false], ["left", -24, 30, true],
-      ["right", -40, -16, false], ["right", -24, 26, false],
+      ["left", -28, -6, false], ["left", -16, 32, true],
+      ["right", -28, -10, false], ["right", -16, 28, false],
     ];
     const rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -315,7 +315,7 @@
 
       // バリ columns
       aura.querySelectorAll(".bari").forEach(e => e.remove());
-      const fs = w * 0.17;
+      const fs = w * 0.11;
       let delay = 60;
       COLUMNS.forEach(([side, off, top, dots]) => {
         const col = document.createElement("div");
