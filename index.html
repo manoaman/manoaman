@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@200;300&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&text=%E3%83%90%E3%83%AA%E3%83%83%EF%BC%81&display=block" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Yusei+Magic&text=%E3%83%90%E3%83%AA%E2%80%A5&display=block" rel="stylesheet">
   <style>
     :root {
       --ink: #e8eef0;
@@ -58,38 +58,41 @@
     body.flash .clouds { filter: blur(28px) brightness(3.2); transition: filter .05s; }
 
 
-    /* Manga-style sound effects (バリバリ) that burst out with each lightning strike */
-    .sfx {
-      position: fixed; z-index: 4; pointer-events: none; white-space: nowrap;
-      font-family: "Dela Gothic One", "Hiragino Sans", sans-serif; font-weight: 900;
-      line-height: 1; letter-spacing: -.04em;
-      transform: translate(-50%, -50%) rotate(var(--rot)) skewX(var(--skew));
-      animation: sfx-life 1.25s cubic-bezier(.2, .9, .3, 1.2) forwards;
-      animation-delay: var(--delay);
+    /* Manga-style aura around the logo on each strike: vertical バリ バリ in hand lettering
+       on both sides, plus jagged electric cracks radiating from the logo. */
+    .aura { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+    .aura.on { animation: aura-life 1.7s ease-out forwards; }
+    @keyframes aura-life {
+      0% { opacity: 0; } 4% { opacity: 1; } 72% { opacity: 1; } 100% { opacity: 0; }
+    }
+    .cracks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .cracks path { fill: none; stroke-linecap: round; stroke-linejoin: round;
+                   stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .aura.on .cracks path { animation: crack-draw .16s ease-out forwards, crack-flicker .12s steps(2, end) 6 .16s; }
+    .cracks .ink  { stroke: #05090d; stroke-width: 6; }
+    .cracks .glow { stroke: #f4f9ff; stroke-width: 2.2; filter: drop-shadow(0 0 4px rgba(170, 215, 255, .9)); }
+    @keyframes crack-draw { to { stroke-dashoffset: 0; } }
+    @keyframes crack-flicker { 50% { opacity: .45; } }
+
+    .bari {
+      position: absolute; writing-mode: vertical-rl; text-orientation: upright;
+      font-family: "Yusei Magic", "Hiragino Maru Gothic ProN", sans-serif;
+      line-height: .95; letter-spacing: -.05em; white-space: nowrap;
+    }
+    .bari span {
+      display: inline-block; color: #fff;
+      -webkit-text-stroke: .14em #05090d; paint-order: stroke fill;
+      filter: drop-shadow(0 0 .12em rgba(170, 215, 255, .85));
+      transform: rotate(var(--r)) translateX(var(--dx));
       opacity: 0;
     }
-    .sfx span {
-      display: inline-block;
-      background: linear-gradient(180deg, #fff6b0 0%, #ffd21f 45%, #ff8a00 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-      -webkit-text-stroke: .045em #2a0d3a;
-      filter: drop-shadow(.07em .07em 0 #d61f8c) drop-shadow(.11em .11em 0 #2a0d3a)
-              drop-shadow(0 0 .3em rgba(255, 220, 90, .55));
-      transform: translateY(var(--dy)) rotate(var(--r));
-      animation: sfx-shake .09s steps(2, end) infinite;
-      animation-delay: var(--delay);
+    .aura.on .bari span { animation: bari-pop .22s cubic-bezier(.2, .9, .3, 1.4) forwards, bari-shake .08s steps(2, end) infinite; animation-delay: var(--d), var(--d); }
+    .bari .dots { font-size: .55em; -webkit-text-stroke-width: .16em; }
+    @keyframes bari-pop {
+      0%   { opacity: 0; transform: rotate(var(--r)) translateX(var(--dx)) scale(1.9); }
+      100% { opacity: 1; transform: rotate(var(--r)) translateX(var(--dx)) scale(1); }
     }
-    @keyframes sfx-life {
-      0%   { opacity: 0; transform: translate(-50%, -50%) rotate(var(--rot)) skewX(var(--skew)) scale(2.4); }
-      12%  { opacity: 1; transform: translate(-50%, -50%) rotate(var(--rot)) skewX(var(--skew)) scale(.92); }
-      22%  { transform: translate(-50%, -50%) rotate(var(--rot)) skewX(var(--skew)) scale(1.06); }
-      30%, 70% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--rot)) skewX(var(--skew)) scale(1); }
-      100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--rot)) skewX(var(--skew)) scale(1.12); }
-    }
-    @keyframes sfx-shake {
-      0%   { translate: 0 0; }
-      50%  { translate: .03em -.03em; }
-    }
+    @keyframes bari-shake { 50% { translate: .025em -.025em; } }
 
     #rain, #bolt { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 
@@ -101,6 +104,7 @@
 
     /* Logo */
     .logo {
+      position: relative;
       width: clamp(200px, 30vw, 360px);
       margin: 0 auto;
       animation: float 4s ease-in-out infinite;
@@ -167,7 +171,7 @@
   <div class="flash-layer" aria-hidden="true"></div>
 
   <main>
-    <div class="logo"><img src="assets/manoaman_logo.png" width="560" height="441" alt="manoaman logo"></div>
+    <div class="logo"><img src="assets/manoaman_logo.png" width="560" height="441" alt="manoaman logo"><div class="aura" aria-hidden="true"><svg class="cracks"></svg></div></div>
     <div class="shadow" aria-hidden="true"></div>
     <h1>Under construction<span class="cursor"></span></h1>
   </main>
@@ -268,62 +272,72 @@
       }
     }
 
-    // Several バリバリ bursts near the bolt, staggered slightly. Each one is placed where it
-    // stays on screen and doesn't cover the logo, the heading or another burst.
-    const SFX_WORDS = ["バリバリッ", "バリバリ", "バリッ", "バリバリバリッ"];
-    const PAD = 10;
-    const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
-    function sfx(paths) {
-      const trunk = paths[paths.length - 1].pts;       // trunk is pushed last
-      const small = W < 600;
-      const taken = [".logo", "h1"].map(q => {
-        const r = document.querySelector(q).getBoundingClientRect();
-        return { l: r.left - PAD, r: r.right + PAD, t: r.top - PAD - 20, b: r.bottom + PAD + 20 };
-      });
-      const count = small ? 2 + Math.round(Math.random()) : 3 + Math.round(Math.random());
-      for (let i = 0, placed = 0; i < count; i++) {
-        const word = SFX_WORDS[Math.floor(Math.random() * SFX_WORDS.length)];
-        const el = document.createElement("div");
-        el.className = "sfx";
-        el.setAttribute("aria-hidden", "true");
-        [...word].forEach((ch, k) => {
+    // Manga aura around the logo: columns of バリ on both sides (outer one higher, inner one
+    // lower, like hand-lettered SFX) and jagged cracks radiating out from the logo.
+    const logoEl = document.querySelector(".logo");
+    const aura = logoEl.querySelector(".aura");
+    const cracks = aura.querySelector(".cracks");
+    // [side, left/right offset as % of logo width, top as % of logo height, trailing dots?]
+    const COLUMNS = [
+      ["left", -40, -12, false], ["left", -24, 30, true],
+      ["right", -40, -16, false], ["right", -24, 26, false],
+    ];
+    const rnd = (a, b) => a + Math.random() * (b - a);
+
+    function crackPath(x, y, ang, len, out, depth) {
+      let d = `M${x.toFixed(1)} ${y.toFixed(1)}`;
+      const segs = Math.round(rnd(4, 7));
+      for (let i = 0; i < segs; i++) {
+        const a = ang + rnd(-0.75, 0.75), l = len / segs * rnd(0.6, 1.4);
+        x += Math.cos(a) * l; y += Math.sin(a) * l;
+        d += ` L${x.toFixed(1)} ${y.toFixed(1)}`;
+        if (depth < 1 && i > 0 && Math.random() < 0.35)
+          crackPath(x, y, ang + (Math.random() < .5 ? -1 : 1) * rnd(0.5, 0.9), len * rnd(0.25, 0.4), out, depth + 1);
+      }
+      out.push(d);
+    }
+
+    function showAura() {
+      const w = logoEl.offsetWidth, h = logoEl.offsetHeight;
+      // cracks: start just outside the character's body and shoot outward
+      cracks.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      const ds = [];
+      const n = Math.round(rnd(6, 9));
+      for (let i = 0; i < n; i++) {
+        // spread around, but favour the sides and diagonals like the reference panel
+        const base = [-2.6, -2.2, -0.95, -0.55, 0.2, 2.95, 2.5, 0.6][i % 8];
+        const ang = base + rnd(-0.18, 0.18);
+        const sx = w / 2 + Math.cos(ang) * w * 0.36, sy = h * 0.56 + Math.sin(ang) * h * 0.44;
+        crackPath(sx, sy, ang, w * rnd(0.22, 0.38), ds, 0);
+      }
+      cracks.innerHTML = ds.map(d =>
+        `<path class="ink" pathLength="1" d="${d}"/><path class="glow" pathLength="1" d="${d}"/>`).join("");
+
+      // バリ columns
+      aura.querySelectorAll(".bari").forEach(e => e.remove());
+      const fs = w * 0.17;
+      let delay = 60;
+      COLUMNS.forEach(([side, off, top, dots]) => {
+        const col = document.createElement("div");
+        col.className = "bari";
+        col.style.cssText = `${side}:${off + rnd(-2, 2)}%; top:${top + rnd(-3, 3)}%; font-size:${fs * rnd(0.9, 1.1)}px;`;
+        const chars = ["バ", "リ"].concat(dots ? ["‥"] : []);
+        chars.forEach((ch, k) => {
           const sp = document.createElement("span");
           sp.textContent = ch;
-          sp.style.cssText = `--dy:${(k % 2 ? -1 : 1) * (2 + Math.random() * 6)}px; --r:${((Math.random() - .5) * 14).toFixed(1)}deg;` +
-            (k === word.length - 1 && ch === "ッ" ? "font-size:.7em;" : "");
-          el.appendChild(sp);
+          if (ch === "‥") sp.className = "dots";
+          sp.style.setProperty("--r", rnd(-14, 14).toFixed(1) + "deg");
+          sp.style.setProperty("--dx", ((k % 2 ? 1 : -1) * rnd(0, 0.12)).toFixed(2) + "em");
+          sp.style.setProperty("--d", delay + "ms");
+          delay += 55;
+          col.appendChild(sp);
         });
-        let size = small ? 30 + Math.random() * 14 : 44 + Math.random() * 36;
-        el.style.fontSize = size + "px";
-        document.body.appendChild(el);
-        // Size before rotation/scale; pad a little for the tilt and the pop-in overshoot.
-        let w = el.offsetWidth * 1.08, h = el.offsetHeight * 1.5;
-        let box = null;
-        for (let tries = 0; tries < 30 && !box; tries++) {
-          const [px, py] = trunk[Math.floor(Math.random() * trunk.length)];
-          const side = Math.random() < 0.5 ? -1 : 1;
-          let x = px + side * (w / 2 + 20 + Math.random() * 60);
-          let y = py + (Math.random() - 0.5) * 80;
-          x = Math.min(W - w / 2 - PAD, Math.max(w / 2 + PAD, x));
-          y = Math.min(H - h / 2 - PAD, Math.max(h / 2 + PAD, y));
-          const cand = { l: x - w / 2, r: x + w / 2, t: y - h / 2, b: y + h / 2, x, y };
-          if (!taken.some(t => hit(cand, t))) box = cand;
-          if (tries === 15 && w > W * 0.6) {           // too wide for this screen: shrink once
-            size *= 0.75; el.style.fontSize = size + "px";
-            w = el.offsetWidth * 1.08; h = el.offsetHeight * 1.5;
-          }
-        }
-        if (!box) { el.remove(); continue; }
-        taken.push(box);
-        const side = box.x < W / 2 ? -1 : 1;
-        el.style.left = box.x + "px";
-        el.style.top = box.y + "px";
-        el.style.setProperty("--rot", (side * (6 + Math.random() * 14)).toFixed(1) + "deg");
-        el.style.setProperty("--skew", (-side * 10) + "deg");
-        el.style.setProperty("--delay", placed * 90 + "ms");
-        setTimeout(() => el.remove(), 1500 + placed * 90);
-        placed++;
-      }
+        aura.appendChild(col);
+      });
+
+      aura.classList.remove("on");
+      void aura.offsetWidth;          // restart the animation
+      aura.classList.add("on");
     }
 
     function strike() {
@@ -342,7 +356,7 @@
         a -= 0.06; drawBolt(paths, a);
         if (a > 0) requestAnimationFrame(fade);
       }, 330);
-      sfx(paths);
+      showAura();
       setTimeout(strike, 4000 + Math.random() * 7000);
     }
 
