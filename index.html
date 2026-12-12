@@ -4,27 +4,125 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>manoaman · Under construction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@200;300&display=swap" rel="stylesheet">
   <style>
-    :root { color-scheme: light dark; }
-    body {
-      margin: 0; min-height: 100vh; display: grid; place-items: center;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #f5f5f7; color: #1d1d1f; text-align: center; padding: 24px; box-sizing: border-box;
+    :root {
+      --ink: #e8eef0;
+      --ink-dim: rgba(232, 238, 240, .55);
+      --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
     }
-    @media (prefers-color-scheme: dark) { body { background: #111113; color: #f5f5f7; } a { color: #6cb4ff; } }
-    .icon { font-size: 56px; }
-    h1 { font-size: 28px; margin: 16px 0 8px; }
-    p { margin: 0 0 20px; opacity: .7; }
-    a { color: #0066cc; text-decoration: none; }
-    a:hover { text-decoration: underline; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      overflow: hidden;
+      background: #07121a;
+      color: var(--ink);
+      font-family: var(--mono);
+      display: grid;
+      place-items: center;
+    }
+
+    /* Blurred, slowly drifting color fields (teal on the left, warm amber on the right) */
+    .bg { position: fixed; inset: -20%; filter: blur(90px); z-index: 0; }
+    .blob { position: absolute; border-radius: 50%; opacity: .75; animation: drift 28s ease-in-out infinite alternate; }
+    .b1 { width: 55vw; height: 55vw; left: 5%;  top: 15%; background: #1f4450; }
+    .b2 { width: 45vw; height: 45vw; left: 30%; top: 35%; background: #2a4a52; animation-duration: 34s; }
+    .b3 { width: 50vw; height: 60vw; right: 0;  top: 0;   background: #8a5a3a; opacity: .6; animation-duration: 40s; }
+    .b4 { width: 40vw; height: 40vw; left: 0;   bottom: 0; background: #0a1c26; animation-duration: 31s; }
+    .b5 { width: 35vw; height: 35vw; right: 15%; bottom: 10%; background: #13232c; animation-duration: 37s; }
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(6vw, -4vh) scale(1.12); }
+    }
+    /* Dark fade at the bottom, like the reference */
+    body::after {
+      content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background: linear-gradient(to bottom, transparent 55%, rgba(3, 8, 14, .85));
+    }
+
+    main { position: relative; z-index: 2; text-align: center; padding: 24px; }
+
+    /* Ghost */
+    .ghost {
+      width: clamp(90px, 12vw, 140px);
+      margin: 0 auto clamp(24px, 4vh, 40px);
+      animation: float 3.2s ease-in-out infinite;
+      filter: drop-shadow(0 0 18px rgba(200, 230, 240, .25));
+    }
+    .ghost svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .ghost .body { fill: rgba(232, 238, 240, .9); }
+    .ghost .eye { fill: #0b1820; transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; }
+    .ghost .mouth { fill: #0b1820; transform-box: fill-box; transform-origin: center; animation: ooh 3.2s ease-in-out infinite; }
+    .shadow {
+      width: clamp(60px, 8vw, 90px); height: 10px; margin: -18px auto 0;
+      border-radius: 50%; background: rgba(0, 0, 0, .45); filter: blur(4px);
+      animation: shadow 3.2s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50%      { transform: translateY(-18px) rotate(3deg); }
+    }
+    @keyframes shadow {
+      0%, 100% { transform: scaleX(1);   opacity: .5; }
+      50%      { transform: scaleX(.7);  opacity: .25; }
+    }
+    @keyframes blink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95%           { transform: scaleY(.1); }
+    }
+    @keyframes ooh {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.25, 1.4); }
+    }
+
+    /* Text */
+    h1 {
+      margin: clamp(28px, 5vh, 48px) 0 0;
+      font-weight: 200;
+      font-size: clamp(36px, 7vw, 96px);
+      letter-spacing: .02em;
+      line-height: 1.1;
+      text-shadow: 0 0 24px rgba(200, 230, 240, .25);
+      animation: flicker 2.4s steps(1, end) infinite;
+    }
+    .cursor {
+      display: inline-block; width: .5em; height: .08em; margin-left: .1em;
+      background: var(--ink); vertical-align: baseline;
+      animation: cursor 1s steps(1, end) infinite;
+    }
+    @keyframes flicker {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: .35; }
+      54%      { opacity: 1; }
+      57%      { opacity: .5; }
+      60%      { opacity: 1; }
+    }
+    @keyframes cursor { 50% { opacity: 0; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; }
+    }
   </style>
 </head>
 <body>
+  <div class="bg" aria-hidden="true">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+    <div class="blob b4"></div><div class="blob b5"></div>
+  </div>
+
   <main>
-    <div class="icon">🚧</div>
-    <h1>Under construction</h1>
-    <p>This site is being rebuilt. Check back soon.</p>
-    <a href="https://github.com/manoaman">github.com/manoaman →</a>
+    <div class="ghost" aria-hidden="true">
+      <svg viewBox="0 0 100 120">
+        <path class="body" d="M50 4C25 4 10 22 10 46v66l13-10 13 10 14-10 14 10 13-10 13 10V46C90 22 75 4 50 4z"/>
+        <ellipse class="eye" cx="37" cy="48" rx="6" ry="8"/>
+        <ellipse class="eye" cx="63" cy="48" rx="6" ry="8"/>
+        <ellipse class="mouth" cx="50" cy="70" rx="5" ry="6"/>
+      </svg>
+    </div>
+    <div class="shadow" aria-hidden="true"></div>
+    <h1>Under construction<span class="cursor"></span></h1>
   </main>
 </body>
 </html>
