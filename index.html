@@ -42,6 +42,26 @@
       background: linear-gradient(to bottom, transparent 55%, rgba(3, 8, 14, .85));
     }
 
+
+    /* Storm clouds: dark, soft, drifting along the top. They light up from inside on a lightning strike. */
+    .clouds { position: fixed; left: -10%; right: -10%; top: -12vh; height: 48vh; z-index: 1; pointer-events: none;
+              filter: blur(28px) brightness(1); transition: filter .5s ease-out; }
+    .cloud { position: absolute; border-radius: 50%; background: #05090d; opacity: .85;
+             animation: cloud-drift 60s linear infinite alternate; }
+    .c1 { width: 42vw; height: 22vh; left: 0;   top: 6vh;  }
+    .c2 { width: 36vw; height: 26vh; left: 28%; top: 0;    opacity: .9; animation-duration: 75s; }
+    .c3 { width: 40vw; height: 20vh; left: 58%; top: 8vh;  animation-duration: 68s; }
+    .c4 { width: 30vw; height: 16vh; left: 14%; top: 18vh; background: #0c161d; animation-duration: 82s; }
+    .c5 { width: 28vw; height: 18vh; left: 70%; top: 20vh; background: #0c161d; animation-duration: 90s; }
+    @keyframes cloud-drift { from { transform: translateX(-4vw); } to { transform: translateX(4vw); } }
+    body.flash .clouds { filter: blur(28px) brightness(3.2); transition: filter .05s; }
+
+    #rain, #bolt { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+
+    /* Sky flash */
+    .flash-layer { position: fixed; inset: 0; z-index: 3; pointer-events: none; background: #cfe6ff; opacity: 0; }
+    body.flash .logo img { filter: drop-shadow(0 0 1px rgba(232, 238, 240, .7)) drop-shadow(0 0 30px rgba(207, 230, 255, .45)) brightness(1.15); }
+
     main { position: relative; z-index: 2; text-align: center; padding: 24px; }
 
     /* Logo */
@@ -103,11 +123,140 @@
     <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
     <div class="blob b4"></div><div class="blob b5"></div>
   </div>
+  <div class="clouds" aria-hidden="true">
+    <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+    <div class="cloud c4"></div><div class="cloud c5"></div>
+  </div>
+  <canvas id="bolt" aria-hidden="true"></canvas>
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <div class="flash-layer" aria-hidden="true"></div>
 
   <main>
     <div class="logo"><img src="assets/manoaman_logo.png" width="560" height="441" alt="manoaman logo"></div>
     <div class="shadow" aria-hidden="true"></div>
     <h1>Under construction<span class="cursor"></span></h1>
   </main>
+
+  <script>
+  (() => {
+    // Respect reduced-motion: no rain, no flashing.
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const rain = document.getElementById("rain"), rc = rain.getContext("2d");
+    const boltC = document.getElementById("bolt"), bc = boltC.getContext("2d");
+    const flashLayer = document.querySelector(".flash-layer");
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let W = 0, H = 0, drops = [], splashes = [];
+    const WIND = 0.18;                       // horizontal drift per unit of fall
+
+    function resize() {
+      W = innerWidth; H = innerHeight;
+      for (const c of [rain, boltC]) { c.width = W * dpr; c.height = H * dpr; }
+      rc.setTransform(dpr, 0, 0, dpr, 0, 0);
+      bc.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.round(W * H / 5500);
+      drops = Array.from({ length: n }, () => newDrop(true));
+    }
+    function newDrop(anywhere) {
+      const z = Math.random();               // depth: 0 = far, 1 = near
+      return {
+        x: Math.random() * (W + 200) - 100,
+        y: anywhere ? Math.random() * H : -20 - Math.random() * 100,
+        len: 10 + z * 18,
+        v: 9 + z * 12,
+        a: 0.15 + z * 0.4,
+        w: 0.6 + z * 0.9,
+      };
+    }
+
+    function step() {
+      rc.clearRect(0, 0, W, H);
+      rc.lineCap = "round";
+      for (const d of drops) {
+        d.y += d.v; d.x += d.v * WIND;
+        if (d.y > H) {
+          if (d.a > 0.35 && Math.random() < 0.5) splashes.push({ x: d.x, y: H - 2 - Math.random() * 6, r: 0, a: d.a });
+          Object.assign(d, newDrop(false));
+        }
+        rc.strokeStyle = `rgba(120, 205, 215, ${d.a})`;
+        rc.lineWidth = d.w;
+        rc.beginPath();
+        rc.moveTo(d.x, d.y);
+        rc.lineTo(d.x - d.len * WIND, d.y - d.len);
+        rc.stroke();
+      }
+      // little splash rings at the bottom edge
+      splashes = splashes.filter(s => s.a > 0.02);
+      for (const s of splashes) {
+        s.r += 0.6; s.a *= 0.88;
+        rc.strokeStyle = `rgba(150, 215, 225, ${s.a})`;
+        rc.lineWidth = 0.8;
+        rc.beginPath();
+        rc.ellipse(s.x, s.y, s.r * 1.6, s.r * 0.45, 0, Math.PI, 2 * Math.PI);
+        rc.stroke();
+      }
+      requestAnimationFrame(step);
+    }
+
+    // Jagged bolt with a few forks
+    function bolt(x, y, angle, length, width, branches, out) {
+      const pts = [[x, y]];
+      let cx = x, cy = y;
+      const segs = Math.max(4, Math.round(length / 22));
+      for (let i = 0; i < segs; i++) {
+        const a = angle + (Math.random() - 0.5) * 0.9;
+        const l = length / segs * (0.6 + Math.random() * 0.8);
+        cx += Math.sin(a) * l; cy += Math.cos(a) * l;
+        pts.push([cx, cy]);
+        if (branches > 0 && Math.random() < 0.22) {
+          bolt(cx, cy, angle + (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 0.5),
+               length * (0.25 + Math.random() * 0.25), width * 0.5, branches - 1, out);
+        }
+      }
+      out.push({ pts, width });
+      return out;
+    }
+    function drawBolt(paths, alpha) {
+      bc.clearRect(0, 0, W, H);
+      if (alpha <= 0) return;
+      bc.lineJoin = "round"; bc.lineCap = "round";
+      for (const pass of [{ blur: 24, color: `rgba(170, 210, 255, ${alpha * 0.6})`, mul: 3 },
+                          { blur: 6,  color: `rgba(235, 245, 255, ${alpha})`,       mul: 1 }]) {
+        bc.shadowBlur = pass.blur; bc.shadowColor = "rgba(180, 215, 255, .9)";
+        bc.strokeStyle = pass.color;
+        for (const p of paths) {
+          bc.lineWidth = p.width * pass.mul;
+          bc.beginPath();
+          p.pts.forEach(([x, y], i) => i ? bc.lineTo(x, y) : bc.moveTo(x, y));
+          bc.stroke();
+        }
+      }
+    }
+
+    function strike() {
+      const x = W * (0.1 + Math.random() * 0.8);
+      const paths = bolt(x, H * 0.08, (Math.random() - 0.5) * 0.4, H * (0.45 + Math.random() * 0.25), 2.2, 2, []);
+      // Two flashes, ~250ms apart (well under 3 per second), then fade out.
+      const seq = [[0, 0.32, 1], [90, 0, 0.35], [200, 0.2, 0.9], [320, 0, 0]];
+      seq.forEach(([t, sky, b]) => setTimeout(() => {
+        flashLayer.style.opacity = sky;
+        document.body.classList.toggle("flash", sky > 0);
+        drawBolt(paths, b);
+      }, t));
+      // soft fade of the afterglow
+      let a = 0.5;
+      setTimeout(function fade() {
+        a -= 0.06; drawBolt(paths, a);
+        if (a > 0) requestAnimationFrame(fade);
+      }, 330);
+      setTimeout(strike, 4000 + Math.random() * 7000);
+    }
+
+    addEventListener("resize", resize);
+    resize();
+    step();
+    setTimeout(strike, 1500);
+  })();
+  </script>
 </body>
 </html>
