@@ -44,37 +44,29 @@
 
     main { position: relative; z-index: 2; text-align: center; padding: 24px; }
 
-    /* Ghost */
-    .ghost {
-      width: clamp(90px, 12vw, 140px);
-      margin: 0 auto clamp(24px, 4vh, 40px);
-      animation: float 3.2s ease-in-out infinite;
-      filter: drop-shadow(0 0 18px rgba(200, 230, 240, .25));
+    /* Logo */
+    .logo {
+      width: clamp(200px, 30vw, 360px);
+      margin: 0 auto;
+      animation: float 4s ease-in-out infinite;
     }
-    .ghost svg { display: block; width: 100%; height: auto; overflow: visible; }
-    .ghost .body { fill: rgba(232, 238, 240, .9); }
-    .ghost .eye { fill: #0b1820; transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; }
-    .ghost .mouth { fill: #0b1820; transform-box: fill-box; transform-origin: center; animation: ooh 3.2s ease-in-out infinite; }
+    .logo img {
+      display: block; width: 100%; height: auto;
+      /* light halo so the black clouds stay visible on the dark backdrop */
+      filter: drop-shadow(0 0 1px rgba(232, 238, 240, .5)) drop-shadow(0 0 22px rgba(200, 230, 240, .18));
+    }
     .shadow {
-      width: clamp(60px, 8vw, 90px); height: 10px; margin: -18px auto 0;
-      border-radius: 50%; background: rgba(0, 0, 0, .45); filter: blur(4px);
-      animation: shadow 3.2s ease-in-out infinite;
+      width: clamp(90px, 12vw, 150px); height: 12px; margin: 4px auto 0;
+      border-radius: 50%; background: rgba(0, 0, 0, .5); filter: blur(5px);
+      animation: shadow 4s ease-in-out infinite;
     }
     @keyframes float {
-      0%, 100% { transform: translateY(0) rotate(-3deg); }
-      50%      { transform: translateY(-18px) rotate(3deg); }
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50%      { transform: translateY(-16px) rotate(2deg); }
     }
     @keyframes shadow {
-      0%, 100% { transform: scaleX(1);   opacity: .5; }
-      50%      { transform: scaleX(.7);  opacity: .25; }
-    }
-    @keyframes blink {
-      0%, 92%, 100% { transform: scaleY(1); }
-      95%           { transform: scaleY(.1); }
-    }
-    @keyframes ooh {
-      0%, 100% { transform: scale(1); }
-      50%      { transform: scale(1.25, 1.4); }
+      0%, 100% { transform: scaleX(1);   opacity: .55; }
+      50%      { transform: scaleX(.75); opacity: .3; }
     }
 
     /* Text */
@@ -113,14 +105,7 @@
   </div>
 
   <main>
-    <div class="ghost" aria-hidden="true">
-      <svg viewBox="0 0 100 120">
-        <path class="body" d="M50 4C25 4 10 22 10 46v66l13-10 13 10 14-10 14 10 13-10 13 10V46C90 22 75 4 50 4z"/>
-        <ellipse class="eye" cx="37" cy="48" rx="6" ry="8"/>
-        <ellipse class="eye" cx="63" cy="48" rx="6" ry="8"/>
-        <ellipse class="mouth" cx="50" cy="70" rx="5" ry="6"/>
-      </svg>
-    </div>
+    <div class="logo"><img src="assets/manoaman_logo.png" width="560" height="441" alt="manoaman logo"></div>
     <div class="shadow" aria-hidden="true"></div>
     <h1>Under construction<span class="cursor"></span></h1>
   </main>
