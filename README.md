@@ -19,4 +19,4 @@ JavaScript/TypeScript · Docker · Kubernetes · SQL
 - [til](https://github.com/manoaman/til): things I've learned, from Ansible to AWS
 
 ### Elsewhere
-🌐 [Portfolio](https://manoaman.github.io/manoaman/)
+🌐 [Portfolio](https://manoaman.github.io/manoaman/) (under construction 🚧)
